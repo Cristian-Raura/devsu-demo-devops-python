@@ -1,6 +1,6 @@
 name: CI - Demo DevOps Python
 
-on:
+"on":
   push:
     branches:
       - main
