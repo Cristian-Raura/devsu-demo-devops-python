@@ -1,0 +1,4 @@
+# Excepción controlada por falso positivo de una capa inferior.
+# La imagen final no contiene setuptools ni metadatos dist-info vulnerables.
+# Revisar esta excepción periódicamente.
+CVE-2025-47273
