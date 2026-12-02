@@ -104,4 +104,3 @@ jobs:
           ignore-unfixed: true
           vuln-type: "os,library"
           severity: "HIGH,CRITICAL"
-	  ignorefile: ".trivyignore"
