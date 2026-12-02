@@ -20,6 +20,13 @@ RUN python -m venv /opt/venv \
 # Runtime stage
 FROM python:3.11-slim AS runtime
 
+# Remove vulnerable global build tools from the runtime image
+RUN python -m pip uninstall -y setuptools wheel || true \
+    && rm -rf /usr/local/lib/python3.11/site-packages/setuptools \
+              /usr/local/lib/python3.11/site-packages/setuptools-*.dist-info \
+              /usr/local/lib/python3.11/site-packages/wheel \
+              /usr/local/lib/python3.11/site-packages/wheel-*.dist-info
+
 RUN useradd --create-home --shell /usr/sbin/nologin appuser
 
 WORKDIR /app
