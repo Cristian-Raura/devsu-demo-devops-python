@@ -1,6 +1,6 @@
 ﻿name: CI - Demo DevOps Python
 
-"on":
+on:
   push:
     branches:
       - main
@@ -82,15 +82,28 @@ jobs:
           context: .
           load: true
           push: false
-          tags: ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          no-cache: true
+          pull: true
+          tags: "${{ env.IMAGE_NAME }}:${{ github.sha }}"
+
+      - name: Verify installed package versions
+        run: |
+          docker run --rm --entrypoint python \
+            "${{ env.IMAGE_NAME }}:${{ github.sha }}" \
+            -c "import importlib.metadata as m; print('setuptools:', m.version('setuptools')); print('gunicorn:', m.version('gunicorn')); print('wheel:', m.version('wheel')); print('django:', m.version('django'))"
+
+      - name: Check for residual setuptools metadata
+        run: |
+          docker run --rm --entrypoint sh \
+            "${{ env.IMAGE_NAME }}:${{ github.sha }}" \
+            -c "find /usr/local/lib/python3.11/site-packages -maxdepth 1 -iname 'setuptools*' -print"
 
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          image-ref: "${{ env.IMAGE_NAME }}:${{ github.sha }}"
           format: table
           exit-code: "1"
           ignore-unfixed: true
-          severity: HIGH,CRITICAL
-
-
+          vuln-type: "os,library"
+          severity: "HIGH,CRITICAL"
