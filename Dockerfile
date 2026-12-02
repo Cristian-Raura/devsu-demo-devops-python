@@ -9,23 +9,22 @@ ENV PYTHONUNBUFFERED=1
 COPY requirements.txt .
 
 RUN python -m venv /opt/venv \
-    && /opt/venv/bin/python -m pip install --no-cache-dir --upgrade pip \
+    && /opt/venv/bin/python -m pip install --no-cache-dir --upgrade pip setuptools wheel \
     && /opt/venv/bin/python -m pip install --no-cache-dir -r requirements.txt \
-    && /opt/venv/bin/python -m pip install --no-cache-dir --upgrade \
-       "setuptools>=78.1.1" \
-       "wheel>=0.46.2" \
-       "gunicorn>=22.0.0" \
-    && /opt/venv/bin/python -m pip check
+    && /opt/venv/bin/python -m pip check \
+    && /opt/venv/bin/python -m pip uninstall -y setuptools wheel \
+    && rm -rf /opt/venv/lib/python3.11/site-packages/setuptools* \
+              /opt/venv/lib/python3.11/site-packages/wheel*
 
 # Runtime stage
 FROM python:3.11-slim AS runtime
 
-# Remove vulnerable global build tools from the runtime image
+# Remove global build packages because they are unnecessary at runtime
 RUN python -m pip uninstall -y setuptools wheel || true \
-    && rm -rf /usr/local/lib/python3.11/site-packages/setuptools \
-              /usr/local/lib/python3.11/site-packages/setuptools-*.dist-info \
-              /usr/local/lib/python3.11/site-packages/wheel \
-              /usr/local/lib/python3.11/site-packages/wheel-*.dist-info
+    && rm -rf /usr/local/lib/python3.11/site-packages/setuptools* \
+              /usr/local/lib/python3.11/site-packages/wheel* \
+              /usr/local/lib/python3.11/ensurepip \
+    && rm -rf /root/.cache
 
 RUN useradd --create-home --shell /usr/sbin/nologin appuser
 
