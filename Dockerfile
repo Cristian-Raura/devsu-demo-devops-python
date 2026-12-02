@@ -19,6 +19,12 @@ RUN python -m venv /opt/venv \
 # Runtime stage
 FROM python:3.11-slim AS runtime
 
+# Install operating-system security updates
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
 # Remove global build packages because they are unnecessary at runtime
 RUN python -m pip uninstall -y setuptools wheel || true \
     && rm -rf /usr/local/lib/python3.11/site-packages/setuptools* \
