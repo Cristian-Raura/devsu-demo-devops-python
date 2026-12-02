@@ -32,7 +32,8 @@ RUN python -m pip uninstall -y setuptools wheel || true \
               /usr/local/lib/python3.11/ensurepip \
     && rm -rf /root/.cache
 
-RUN useradd --create-home --shell /usr/sbin/nologin appuser
+RUN groupadd --gid 1000 appuser \
+    && useradd --uid 1000 --gid 1000 --create-home --shell /usr/sbin/nologin appuser
 
 WORKDIR /app
 
@@ -45,7 +46,7 @@ COPY . .
 
 RUN chown -R appuser:appuser /app /opt/venv
 
-USER appuser
+USER 1000:1000
 
 EXPOSE 8000
 
