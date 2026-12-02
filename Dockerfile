@@ -11,11 +11,12 @@ RUN groupadd --system appgroup \
 
 COPY requirements.txt .
 
-RUN python -m pip install --no-cache-dir --upgrade \
-    pip \
-    "setuptools>=78.1.1" \
-    "wheel>=0.46.2" \
-    && python -m pip install --no-cache-dir -r requirements.txt
+RUN python -m pip install --no-cache-dir --upgrade pip \
+    && python -m pip install --no-cache-dir -r requirements.txt \
+    && python -m pip install --no-cache-dir --upgrade \
+       "setuptools>=78.1.1" \
+       "wheel>=0.46.2" \
+       "gunicorn>=22.0.0"
 
 
 COPY . .
