@@ -89,15 +89,11 @@ jobs:
 
       - name: Verify runtime dependencies
         run: |
- docker run --rm --entrypoint python \
-            "${{ env.IMAGE_NAME }}:${{ github.sha }}" \
-            -c "import importlib.metadata as m; print('django:', m.version('django')); print('djangorestframework:', m.version('djangorestframework')); print('gunicorn:', m.version('gunicorn'))"
+          docker run --rm --entrypoint python "${{ env.IMAGE_NAME }}:${{ github.sha }}" -c "import importlib.metadata as m; print('django:', m.version('django')); print('djangorestframework:', m.version('djangorestframework')); print('gunicorn:', m.version('gunicorn'))"
 
       - name: Verify build tools are absent
         run: |
-          docker run --rm --entrypoint sh \
-            "${{ env.IMAGE_NAME }}:${{ github.sha }}" \
-            -c "if find /opt/venv /usr/local/lib/python3.11 \( -iname 'setuptools*.dist-info' -o -iname 'wheel*.dist-info' \) -print | grep -q .; then echo 'Build-tool metadata found'; exit 1; else echo 'No setuptools or wheel metadata in runtime image'; fi"
+          docker run --rm --entrypoint sh "${{ env.IMAGE_NAME }}:${{ github.sha }}" -c "if find /opt/venv /usr/local/lib/python3.11 \( -iname 'setuptools*.dist-info' -o -iname 'wheel*.dist-info' \) -print | grep -q .; then echo 'Build-tool metadata found'; exit 1; else echo 'No setuptools or wheel metadata in runtime image'; fi"
 
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
